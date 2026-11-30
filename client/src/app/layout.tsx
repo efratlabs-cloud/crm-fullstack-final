@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import AppLayout from "@/components/AppLayout";
+import GoogleProvider from "@/components/GoogleProvider";
 import "./globals.css";
 
 const rubik = Rubik({
@@ -26,11 +27,13 @@ export default function RootLayout({
       className={`${rubik.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-  <AuthProvider>
-    <AppLayout>
-      {children}
-    </AppLayout>
-  </AuthProvider>
+  <GoogleProvider>
+    <AuthProvider>
+      <AppLayout>
+        {children}
+      </AppLayout>
+    </AuthProvider>
+  </GoogleProvider>
 </body>
     </html>
   );

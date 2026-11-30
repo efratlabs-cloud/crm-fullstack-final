@@ -23,8 +23,10 @@ const generateToken = (id, role) => {
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    const normalizedEmail =
+      typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    if (!name || !email || !password) {
+    if (!name || !normalizedEmail || !password) {
       return res.status(400).json({ message: "אנא מלא את כל השדות" });
     }
 
@@ -34,7 +36,7 @@ const registerUser = async (req, res) => {
         .json({ message: "הסיסמה חייבת להכיל לפחות 6 תווים" });
     }
 
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
       return res.status(400).json({ message: "משתמש כבר קיים" });
     }
@@ -43,11 +45,11 @@ const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const shouldBeAdmin = isAdminEmail(email);
+    const shouldBeAdmin = isAdminEmail(normalizedEmail);
 
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       passwordHash,
       role: shouldBeAdmin ? "admin" : "user",
     });
@@ -71,12 +73,14 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail =
+      typeof email === "string" ? email.trim().toLowerCase() : "";
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ message: "אנא מלא את כל השדות" });
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(400).json({ message: "משתמש לא נמצא" });
     }
