@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface User {
   _id: string;
@@ -31,17 +31,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
-      const storedUser = localStorage.getItem('user');
-      setUser(storedUser ? JSON.parse(storedUser) : null);
-      setToken(localStorage.getItem('token'));
-      setLoading(false);
+      try {
+        const storedUser = localStorage.getItem('user');
+        setUser(storedUser ? JSON.parse(storedUser) : null);
+        setToken(localStorage.getItem('token'));
+      } catch (error) {
+        console.error('Failed to restore auth session:', error);
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        setUser(null);
+        setToken(null);
+      } finally {
+        setLoading(false);
+      }
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
   }, []);
+
+  const isPublicRoute = pathname === '/login' || pathname === '/register';
+
+  useEffect(() => {
+    if (!loading && !token && !isPublicRoute) {
+      router.replace('/login');
+    }
+  }, [isPublicRoute, loading, router, token]);
 
   const login = (newToken: string, userData: User) => {
     localStorage.setItem('token', newToken);
@@ -61,7 +79,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout, loading }}>
-      {children}
+      {isPublicRoute || (!loading && token) ? children : null}
     </AuthContext.Provider>
   );
 };
