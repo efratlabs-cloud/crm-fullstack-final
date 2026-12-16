@@ -170,7 +170,7 @@ export default function AiAssistantPage() {
 
   return (
     <>
-      <div className="screen-content space-y-6" dir="rtl">
+      <div className="screen-content space-y-6 pt-6" dir="rtl">
         <div className="border-b border-gray-200 pb-4">
           <h1 className="text-2xl font-bold text-gray-900">
             עוזר חכם (AI) – מחולל הודעות פולואפ והצעות מחיר
