@@ -17,12 +17,14 @@ const authRoutes = require("./routes/authRoutes");
 const leadRoutes = require("./routes/leadRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const activityRoutes = require("./routes/activityRoutes");
 
 // הגדרת הנתיבים
 app.use("/api/auth", authRoutes);
 app.use("/api/leads", leadRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/activities", activityRoutes);
 
 // נתיב בדיקה ראשוני
 app.get("/api/health", (req, res) => {

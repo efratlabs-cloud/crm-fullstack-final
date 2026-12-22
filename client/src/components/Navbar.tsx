@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -8,25 +9,32 @@ import Greeting from "./Greeting";
 export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
     { name: "דאשבורד", href: "/dashboard" },
     { name: "ניהול לידים", href: "/leads" },
     { name: "לקוחות קיימים", href: "/customers" },
     { name: "פרויקטים", href: "/projects" },
+    { name: "יומן", href: "/calendar" },
     { name: "עוזר חכם (AI)", href: "/aiassistant" },
   ];
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setIsMenuOpen(false), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [pathname]);
 
   if (isAuthPage) {
     return (
       <nav className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
-            <span className="text-xl font-bold text-indigo-600">
+            <Link href="/" className="text-xl font-bold text-indigo-600">
               Studio CRM
-            </span>
+            </Link>
             <Link
               href={pathname === "/login" ? "/register" : "/login"}
               className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
@@ -71,68 +79,86 @@ export default function Navbar() {
   };
 
   const roleBadge = getRoleBadge(user?.role);
+  const handleLogout = () => {
+    setIsMenuOpen(false);
+    logout();
+  };
+  const renderNavLinks = (mobile = false) =>
+    navLinks.map((link) => {
+      const isActive =
+        pathname === link.href || pathname.startsWith(`${link.href}/`);
+      return (
+        <Link
+          key={link.href}
+          href={link.href}
+          onClick={() => mobile && setIsMenuOpen(false)}
+          aria-current={isActive ? "page" : undefined}
+          className={`${
+            mobile
+              ? "block w-full rounded-lg px-4 py-3 text-right"
+              : "inline-flex items-center rounded-md px-3 py-2"
+          } text-sm font-medium transition-colors ${
+            isActive
+              ? "bg-indigo-50 text-indigo-600"
+              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          }`}
+        >
+          {link.name}
+        </Link>
+      );
+    });
+
+  const renderUserDetails = () => (
+    <div className="flex min-w-0 items-center gap-3" dir="rtl">
+      {user && (
+        <>
+          <div className="flex min-w-0 flex-col items-end text-right leading-tight">
+            <div className="flex items-center gap-2">
+              <span className="max-w-28 truncate text-sm font-bold text-gray-900 sm:max-w-none">
+                {user.name}
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${roleBadge.classes}`}
+              >
+                {roleBadge.label}
+              </span>
+            </div>
+            <span className="mt-0.5 hidden text-[11px] font-medium text-gray-500 sm:block">
+              <Greeting /> כיף לראות אותך פה!
+            </span>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-full border-2 border-amber-700/80 bg-green-700 text-base font-bold text-white shadow-xs">
+            {userInitial}
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center space-x-8 space-x-reverse">
+        <div className="flex min-h-16 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-4 md:gap-8">
             <div className="shrink-0 flex items-center">
-              <span className="text-xl font-bold text-indigo-600">
+              <Link href="/" className="text-xl font-bold text-indigo-600">
                 Studio CRM
-              </span>
+              </Link>
             </div>
-            <div className="hidden md:flex space-x-4 space-x-reverse">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`inline-flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-indigo-50 text-indigo-600"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                    }`}
-                  >
-                    {link.name}
-                  </Link>
-                );
-              })}
+            <div className="hidden items-center gap-1 md:flex">
+              {renderNavLinks()}
             </div>
           </div>
 
-          <div className="flex items-center gap-3" dir="rtl">
-            {user && (
-              <div className="flex items-center gap-3 pl-2 border-l border-gray-200">
-                <div className="flex flex-col items-end text-right leading-tight">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-gray-900">
-                      {user.name}
-                    </span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${roleBadge.classes}`}
-                    >
-                      {roleBadge.label}
-                    </span>
-                  </div>
-
-                  <span className="text-[11px] font-medium text-gray-500 mt-0.5">
-                    <Greeting /> כיף לראות אותך פה!
-                  </span>
-                </div>
-
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-700 border-2 border-amber-700/80 text-white font-bold text-base shadow-xs select-none">
-                  {userInitial}
-                </div>
-              </div>
-            )}
-
+          <div className="flex shrink-0 items-center gap-2" dir="rtl">
+            <div className="hidden items-center gap-3 border-l border-gray-200 pl-2 md:flex">
+              {renderUserDetails()}
+            </div>
             <button
-              onClick={logout}
+              onClick={handleLogout}
               title="התנתק מהמערכת"
               aria-label="התנתק מהמערכת"
-              className="p-2 rounded-xl text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+              className="hidden rounded-xl p-2 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 md:block"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -149,8 +175,61 @@ export default function Navbar() {
                 />
               </svg>
             </button>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={isMenuOpen ? "סגור תפריט ניווט" : "פתח תפריט ניווט"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+                className="h-6 w-6"
+                aria-hidden="true"
+              >
+                {isMenuOpen ? (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18 18 6M6 6l12 12"
+                  />
+                ) : (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                  />
+                )}
+              </svg>
+            </button>
           </div>
         </div>
+        <div
+          className="flex items-center justify-between gap-3 border-t border-gray-100 py-3 md:hidden"
+          dir="rtl"
+        >
+          {renderUserDetails()}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+          >
+            התנתקות
+          </button>
+        </div>
+        {isMenuOpen && (
+          <div
+            id="mobile-navigation"
+            className="space-y-2 border-t border-gray-200 py-3 md:hidden"
+          >
+            <div className="space-y-1">{renderNavLinks(true)}</div>
+          </div>
+        )}
       </div>
     </nav>
   );
