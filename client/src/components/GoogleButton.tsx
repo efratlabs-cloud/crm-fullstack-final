@@ -1,15 +1,63 @@
 "use client";
 
-import { useState } from "react";
-import { GoogleLogin } from "@react-oauth/google";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useGoogleOAuth,
+  type CredentialResponse,
+  type GsiButtonConfiguration,
+  type IdConfiguration,
+} from "@react-oauth/google";
 import { useAuth } from "@/context/AuthContext";
+
+type GoogleIdentityApi = {
+  initialize: (configuration: IdConfiguration) => void;
+  renderButton: (
+    container: HTMLElement,
+    options: GsiButtonConfiguration
+  ) => void;
+};
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: GoogleIdentityApi;
+      };
+    };
+    __studioCrmGoogleClientId?: string;
+  }
+}
+
+const GOOGLE_CREDENTIAL_EVENT = "studio-crm-google-credential";
 
 function GoogleLoginInner() {
   const { login } = useAuth();
+  const { clientId, scriptLoadedSuccessfully } = useGoogleOAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [buttonWidth, setButtonWidth] = useState<number | null>(null);
+  const buttonContainerRef = useRef<HTMLDivElement>(null);
 
-  const handleCredential = async (credential?: string) => {
+  useEffect(() => {
+    const container = buttonContainerRef.current;
+    if (!container) return;
+
+    const updateButtonWidth = () => {
+      const width = Math.min(
+        400,
+        Math.floor(container.getBoundingClientRect().width)
+      );
+      if (width > 0) setButtonWidth(width);
+    };
+
+    updateButtonWidth();
+
+    const observer = new ResizeObserver(updateButtonWidth);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleCredential = useCallback(async (credential?: string) => {
     setError("");
     setLoading(true);
     try {
@@ -43,24 +91,75 @@ function GoogleLoginInner() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [login]);
+
+  useEffect(() => {
+    if (!scriptLoadedSuccessfully || buttonWidth === null) return;
+
+    const container = buttonContainerRef.current;
+    const googleIdentity = window.google?.accounts?.id;
+    if (!container) return;
+    if (!googleIdentity) {
+      console.error(
+        "Google Identity Services reported loaded but its ID API is unavailable."
+      );
+      return;
+    }
+
+    const initializedClientId = window.__studioCrmGoogleClientId;
+    if (initializedClientId && initializedClientId !== clientId) {
+      console.error(
+        "Google Identity Services is already initialized with a different client ID."
+      );
+      return;
+    }
+
+    const handleGoogleCredential = (event: Event) => {
+      const response = (event as CustomEvent<CredentialResponse>).detail;
+      void handleCredential(response?.credential);
+    };
+    window.addEventListener(GOOGLE_CREDENTIAL_EVENT, handleGoogleCredential);
+
+    if (!initializedClientId) {
+      googleIdentity.initialize({
+        client_id: clientId,
+        callback: (response) => {
+          window.dispatchEvent(
+            new CustomEvent(GOOGLE_CREDENTIAL_EVENT, { detail: response })
+          );
+        },
+      });
+      window.__studioCrmGoogleClientId = clientId;
+    }
+
+    container.replaceChildren();
+    googleIdentity.renderButton(container, {
+      type: "standard",
+      theme: "outline",
+      size: "large",
+      text: "signin_with",
+      shape: "rectangular",
+      width: buttonWidth,
+    });
+
+    return () => {
+      window.removeEventListener(
+        GOOGLE_CREDENTIAL_EVENT,
+        handleGoogleCredential
+      );
+      container.replaceChildren();
+    };
+  }, [buttonWidth, clientId, handleCredential, scriptLoadedSuccessfully]);
 
   return (
     <div className="space-y-2">
       <div
+        ref={buttonContainerRef}
         aria-busy={loading}
-        className={`flex justify-center ${
+        className={`mx-auto flex min-h-10 w-full max-w-[400px] justify-center ${
           loading ? "pointer-events-none opacity-50" : ""
         }`}
-      >
-        <GoogleLogin
-          onSuccess={(credentialResponse) =>
-            void handleCredential(credentialResponse.credential)
-          }
-          onError={() => setError("ההתחברות עם Google בוטלה או נכשלה")}
-          width="400"
-        />
-      </div>
+      />
       {loading && (
         <p className="text-center text-xs text-slate-500">
           מתחבר לגוגל...
