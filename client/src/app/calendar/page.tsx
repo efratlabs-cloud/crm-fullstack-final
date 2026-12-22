@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { FiCalendar, FiClock } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import {
   createActivity,
@@ -361,7 +362,12 @@ export default function CalendarPage() {
     <section className="space-y-6 py-6" dir="rtl">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-1 flex items-center gap-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            <FiCalendar
+              aria-hidden="true"
+              className="text-indigo-500"
+              size={25}
+            />
             יומן
           </h1>
           <p className="mt-2 text-sm text-slate-500">
@@ -421,8 +427,8 @@ export default function CalendarPage() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+      <section className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-gradient-to-l from-indigo-50/80 via-white to-sky-50/60 p-4">
           <h2 className="text-lg font-bold capitalize text-slate-900">
             {calendarView === "month" ? monthTitle : todayTitle}
           </h2>
@@ -457,6 +463,11 @@ export default function CalendarPage() {
                     : "text-slate-600 hover:bg-slate-50"
                 }`}
               >
+                <FiClock
+                  aria-hidden="true"
+                  className="me-1 inline-block"
+                  size={14}
+                />
                 היום · לפי שעות
               </button>
             </div>
@@ -491,11 +502,11 @@ export default function CalendarPage() {
         </div>
 
         {calendarView === "month" && (
-          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+          <div className="grid grid-cols-7 border-b border-indigo-100 bg-indigo-50/60">
             {weekDays.map((day) => (
               <div
                 key={day}
-                className="px-1 py-2 text-center text-xs font-semibold text-slate-500 sm:py-3 sm:text-sm"
+                className="px-1 py-2 text-center text-xs font-semibold text-indigo-800/75 sm:py-3 sm:text-sm"
               >
                 {day}
               </div>
@@ -505,7 +516,7 @@ export default function CalendarPage() {
 
         <div
           aria-label="מקרא צבעים"
-          className="flex flex-wrap gap-x-4 gap-y-2 border-b border-slate-100 px-4 py-3 text-xs text-slate-600"
+          className="flex flex-wrap gap-x-4 gap-y-2 border-b border-indigo-50 bg-slate-50/50 px-4 py-3 text-xs text-slate-600"
         >
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
@@ -538,7 +549,7 @@ export default function CalendarPage() {
                   key={hour}
                   className="grid grid-cols-[4.5rem_minmax(0,1fr)] sm:grid-cols-[6rem_minmax(0,1fr)]"
                 >
-                  <div className="border-l border-slate-100 bg-slate-50/70 px-2 py-3 text-center text-sm font-semibold tabular-nums text-slate-600 sm:px-4">
+                  <div className="border-l border-indigo-100 bg-indigo-50/50 px-2 py-3 text-center text-sm font-semibold tabular-nums text-indigo-800/80 sm:px-4">
                     {String(hour).padStart(2, "0")}:00
                   </div>
                   <div className="min-h-14 space-y-2 p-2 sm:p-3">
@@ -610,7 +621,9 @@ export default function CalendarPage() {
                       : dragOverDate === cell.date
                         ? "bg-indigo-50"
                         : cell
-                          ? "cursor-pointer bg-white hover:bg-indigo-50/60"
+                          ? isToday
+                            ? "cursor-pointer bg-indigo-50/60 hover:bg-indigo-100/70"
+                            : "cursor-pointer bg-white hover:bg-indigo-50/60"
                           : "bg-white"
                   }`}
                 >
