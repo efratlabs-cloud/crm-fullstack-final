@@ -16,6 +16,7 @@ export default function Navbar() {
     { name: "ניהול לידים", href: "/leads" },
     { name: "לקוחות קיימים", href: "/customers" },
     { name: "פרויקטים", href: "/projects" },
+    { name: "יומן", href: "/calendar" },
     { name: "עוזר חכם (AI)", href: "/aiassistant" },
   ];
 
@@ -108,7 +109,10 @@ export default function Navbar() {
     });
 
   const renderUserDetails = () => (
-    <div className="flex min-w-0 items-center gap-3 pl-2 border-l border-gray-200" dir="rtl">
+    <div
+      className="flex min-w-0 items-center gap-3 pl-2 border-l border-gray-200"
+      dir="rtl"
+    >
       {user && (
         <>
           <div className="flex min-w-0 flex-col items-end text-right leading-tight">
