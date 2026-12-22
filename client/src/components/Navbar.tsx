@@ -109,7 +109,10 @@ export default function Navbar() {
     });
 
   const renderUserDetails = () => (
-    <div className="flex min-w-0 items-center gap-3" dir="rtl">
+    <div
+      className="flex min-w-0 items-center gap-3 pl-2 border-l border-gray-200"
+      dir="rtl"
+    >
       {user && (
         <>
           <div className="flex min-w-0 flex-col items-end text-right leading-tight">
@@ -151,9 +154,7 @@ export default function Navbar() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2" dir="rtl">
-            <div className="hidden items-center gap-3 border-l border-gray-200 pl-2 md:flex">
-              {renderUserDetails()}
-            </div>
+            <div className="hidden md:block">{renderUserDetails()}</div>
             <button
               onClick={handleLogout}
               title="התנתק מהמערכת"

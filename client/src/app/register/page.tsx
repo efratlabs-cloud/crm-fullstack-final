@@ -6,7 +6,7 @@ import RegisterForm from "@/components/RegisterForm";
 
 export default function RegisterPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-slate-100 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.12)] lg:grid-cols-[1.1fr_0.9fr]">
         <section className="hidden bg-linear-to-br from-slate-900 via-slate-800 to-blue-900 p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <div>
