@@ -179,9 +179,9 @@ export default function AiAssistantPage() {
   // מציג טופס יצירת הודעה, תוצאת AI, שיחה רציפה ואפשרות הדפסה.
   return (
     <>
-      <div className="screen-content space-y-6 pt-6" dir="rtl">
+      <div className="screen-content space-y-5 pt-4 sm:space-y-6 sm:pt-6" dir="rtl">
         <div className="border-b border-gray-200 pb-4">
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
             עוזר חכם (AI) – מחולל הודעות פולואפ והצעות מחיר
           </h1>
           <p className="mt-1 text-sm text-gray-600">
@@ -191,29 +191,29 @@ export default function AiAssistantPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-8">
           {/* צד ימין: טופס הגדרת הבקשה */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+          <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-gray-800 sm:text-lg">
               1. הגדרות יצירת ההודעה
             </h2>
 
-            <form onSubmit={handleGenerate} className="space-y-5">
+            <form onSubmit={handleGenerate} className="space-y-4 sm:space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="mb-1 block text-sm font-medium text-gray-700">
                   בחירת ליד מתוך המערכת
                 </label>
                 {loadingLeads ? (
-                  <div className="text-sm text-gray-500 py-2">
+                  <div className="py-2 text-sm text-gray-500">
                     טוען לידים ממסד הנתונים...
                   </div>
                 ) : leads.length === 0 ? (
-                  <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded-lg border border-amber-200">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-600">
                     לא נמצאו לידים במערכת. הוסיפו ליד בעמוד &quot;ניהול
                     לידים&quot; כדי להתחיל.
                   </div>
@@ -224,7 +224,7 @@ export default function AiAssistantPage() {
                       setSelectedLeadId(e.target.value);
                       setGeneratedMessage("");
                     }}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:px-4"
                   >
                     {leads.map((lead) => (
                       <option key={lead._id} value={lead._id}>
@@ -236,7 +236,7 @@ export default function AiAssistantPage() {
               </div>
 
               {selectedLead && (
-                <div className="rounded-xl bg-indigo-50/60 border border-indigo-100 p-3.5 text-xs text-gray-700 space-y-1">
+                <div className="space-y-1 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-gray-700 sm:p-3.5">
                   <div className="font-semibold text-indigo-900">
                     פרטי הליד והזיכרון שנשלפים ל-Prompt:
                   </div>
@@ -244,7 +244,7 @@ export default function AiAssistantPage() {
                     <span className="font-medium">שם:</span> {selectedLead.name}
                   </div>
                   {selectedLead.email && (
-                    <div>
+                    <div className="break-all">
                       <span className="font-medium">אימייל:</span>{" "}
                       {selectedLead.email}
                     </div>
@@ -262,7 +262,7 @@ export default function AiAssistantPage() {
                     </div>
                   )}
                   {selectedLead.aiPriceQuote ? (
-                    <div className="text-indigo-800 font-semibold">
+                    <div className="font-semibold text-indigo-800">
                       הצעת מחיר אחרונה ב-DB:{" "}
                       {selectedLead.aiPriceQuote.toLocaleString("he-IL")} ש&quot;ח
                     </div>
@@ -271,10 +271,10 @@ export default function AiAssistantPage() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="mb-2 block text-sm font-medium text-gray-700">
                   סוג ההודעה
                 </label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {[
                     { id: "whatsapp", label: "וואטסאפ קצר" },
                     { id: "email", label: "אימייל רשמי" },
@@ -289,10 +289,10 @@ export default function AiAssistantPage() {
                         );
                         setGeneratedMessage("");
                       }}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-medium border transition ${
+                      className={`rounded-xl border px-2 py-2.5 text-xs font-medium transition sm:px-3 ${
                         messageType === item.id
-                          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                          : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                          ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                          : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
                       }`}
                     >
                       {item.label}
@@ -302,7 +302,7 @@ export default function AiAssistantPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="mb-1 block text-sm font-medium text-gray-700">
                   סגנון וטון דיבור
                 </label>
                 <select
@@ -310,7 +310,7 @@ export default function AiAssistantPage() {
                   onChange={(e) =>
                     setTone(e.target.value as "friendly" | "formal" | "sales")
                   }
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:px-4"
                 >
                   <option value="friendly">חברי, אישי ובגובה העיניים</option>
                   <option value="formal">רשמי ומקצועי</option>
@@ -319,7 +319,7 @@ export default function AiAssistantPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="mb-1 block text-sm font-medium text-gray-700">
                   דגשים ספציפיים להודעה (אופציונלי)
                 </label>
                 <textarea
@@ -327,14 +327,14 @@ export default function AiAssistantPage() {
                   value={customNotes}
                   onChange={(e) => setCustomNotes(e.target.value)}
                   placeholder="למשל: להזכיר שדיברנו אתמול, להציע 10% הנחה על בניית אתר תדמית..."
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:px-4"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={generating || leads.length === 0}
-                className="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition disabled:opacity-50"
+                className="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
               >
                 {generating
                   ? "העוזר החכם מנסח הודעה..."
@@ -381,7 +381,7 @@ export default function AiAssistantPage() {
           </section>
 
           {selectedLead.serviceType && (
-            <section className="quote-service">               
+            <section className="quote-service">
               <h2>השירות המבוקש</h2>
               <p>{selectedLead.serviceType}</p>
             </section>
