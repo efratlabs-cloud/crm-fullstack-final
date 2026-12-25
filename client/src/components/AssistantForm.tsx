@@ -130,11 +130,11 @@ export default function AssistantForm({
   return (
     <div
       className={`flex ${
-        canShowChat ? "max-h-[60vh] min-h-48" : "h-44"
+        canShowChat ? "max-h-[65vh] min-h-60" : "min-h-56"
       } flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300`}
       dir="rtl"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="text-sm font-bold text-slate-800">
             3. צ&apos;אט חכם מתמשך עם זיכרון (AI Memory)
@@ -147,15 +147,15 @@ export default function AssistantForm({
         <button
           type="button"
           onClick={handleClear}
-          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
+          className="shrink-0 self-end whitespace-nowrap rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 sm:self-auto"
         >
           נקה היסטוריית שיחה
         </button>
       </div>
 
       {canShowChat ? (
-        <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/50 p-4">
-       {messages.map((message, index) => {
+        <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/50 p-3 sm:p-4">
+          {messages.map((message, index) => {
             const isUser = message.role === "user";
             return (
               <div
@@ -163,7 +163,7 @@ export default function AssistantForm({
                 className={`flex ${isUser ? "justify-start" : "justify-end"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${
+                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 shadow-sm sm:max-w-[85%] sm:px-4 sm:py-3 ${
                     isUser
                       ? "bg-indigo-600 text-white"
                       : "border border-slate-200 bg-white text-slate-800"
@@ -207,18 +207,18 @@ export default function AssistantForm({
           <div ref={messagesEndRef} />
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center bg-slate-50 px-6 text-center text-sm text-slate-500">
+        <div className="flex flex-1 items-center justify-center bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 sm:px-6">
           עוד לא התחלת שיחה. שאל את העוזר על הלידים, הצעות המחיר או השיחות הקודמות שלך.
         </div>
       )}
 
       <form
         onSubmit={handleSubmit}
-        className="flex items-end gap-3 border-t border-slate-200 bg-white p-3"
+        className="flex items-end gap-2 border-t border-slate-200 bg-white p-3 sm:gap-3"
       >
         <textarea
           ref={inputRef}
-          rows={1}
+          rows={2}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -229,13 +229,13 @@ export default function AssistantForm({
           }}
           required
           placeholder="שאל את הסוכן (למשל: איזו הצעת מחיר שלחנו ליעקב ומה כדאי לכתוב לו עכשיו?)..."
-          className="min-h-11 flex-1 resize-none rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
 
         <button
           type="submit"
           disabled={isPending}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-lg font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-lg font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? "…" : "➤"}
         </button>

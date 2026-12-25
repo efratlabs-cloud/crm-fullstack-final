@@ -39,14 +39,15 @@ export default function ProjectForm({ initialData, onProjectSaved, onCancel }: P
   );
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
-
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  
   // טוען את הלידים הזמינים כדי לאפשר בחירת ליד לפרויקט.
   useEffect(() => {
     // מביא את רשימת הלידים מהשרת באמצעות אסימון המשתמש.
     const fetchLeads = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/leads', {
+        const response = await fetch(`${API_URL}/api/leads`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await response.json();
@@ -68,12 +69,13 @@ export default function ProjectForm({ initialData, onProjectSaved, onCancel }: P
     }
 
     setLoading(true);
+    
 
     try {
       const token = localStorage.getItem('token');
       const url = initialData?._id 
-        ? `http://localhost:5000/api/projects/${initialData._id}`
-        : 'http://localhost:5000/api/projects';
+        ? `${API_URL}/api/projects/${initialData._id}`
+        : `${API_URL}/api/projects`;
       
       const method = initialData?._id ? 'PUT' : 'POST';
 
