@@ -21,6 +21,7 @@ const initialState: AssistantState = {
   error: "",
 };
 
+// מציג צ'אט AI, טוען היסטוריה ומאפשר לשלוח ולנקות הודעות.
 export default function AssistantForm({
   initialMessages = [],
 }: AssistantFormProps) {
@@ -36,7 +37,9 @@ export default function AssistantForm({
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // שליפת היסטוריית השיחות השמורה מ-MongoDB (Conversation) בטעינת הקומפוננטה
+  // טוען הודעות קודמות מהשרת ומציג אותן אם קיימות.
   useEffect(() => {
+    // מבקש את היסטוריית השיחה עבור המשתמש המחובר.
     const fetchHistory = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -57,9 +60,11 @@ export default function AssistantForm({
     fetchHistory();
   }, [API_URL]);
 
+  // שולח הודעה לסוכן ומוסיף את שאלת המשתמש ואת התשובה לצ'אט.
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const prompt = draft.trim();
+    // מונע שליחת הודעה ריקה או כפולה בזמן בקשה פעילה.
     if (!prompt || isPending) return;
 
     latestPromptRef.current = prompt;
@@ -97,6 +102,7 @@ export default function AssistantForm({
     }
   };
 
+  // מבקש מהשרת למחוק את השיחה ומנקה את התצוגה המקומית.
   const handleClear = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -113,12 +119,14 @@ export default function AssistantForm({
     }
   };
 
+  // גולל להודעה האחרונה בעת שינוי ההודעות או מצב הטעינה.
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isPending]);
 
   const canShowChat = messages.length > 0 || Boolean(state.error);
 
+  // מציג את היסטוריית הצ'אט או הודעת פתיחה כשעדיין אין שיחה.
   return (
     <div
       className={`flex ${

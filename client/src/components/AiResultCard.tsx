@@ -29,6 +29,7 @@ interface AiResultCardProps {
   onSaveDraft: (text: string) => void;
 }
 
+// מציג טקסט AI לעריכה, התראה על שדות חסרים ופעולות שמירה ושליחה.
 export default function AiResultCard({
   generatedMessage,
   setGeneratedMessage,
@@ -45,9 +46,11 @@ export default function AiResultCard({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // זיהוי שדות בסוגריים מרובעים שדורשים השלמה
+  // אוסף מצייני מקום כדי להציג למשתמש פרטים שדורשים השלמה.
   const missingPlaceholders = generatedMessage.match(/\[[^\]]+\]/g) || [];
 
   // סנכרון גלילה בין ה-textarea לשכבת ההדגשה האדומה
+  // שומר על יישור שכבת ההדגשה עם טקסט העריכה בזמן גלילה.
   const handleScroll = () => {
     if (textareaRef.current && backdropRef.current) {
       backdropRef.current.scrollTop = textareaRef.current.scrollTop;
@@ -56,6 +59,7 @@ export default function AiResultCard({
   };
 
   // צביעה באדום של כל חלק בטקסט שמוקף בסוגריים מרובעים [...]
+  // מפצל את הטקסט ומציג מצייני מקום בהדגשה.
   const renderHighlightedText = (text: string) => {
     const parts = text.split(/(\[[^\]]+\])/g);
     return parts.map((part, index) => {
@@ -73,6 +77,7 @@ export default function AiResultCard({
     });
   };
 
+  // מציג מצב יצירה, עורך טקסט או הודעת פתיחה לפי מצב התוצאה.
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col justify-between">
       <div>

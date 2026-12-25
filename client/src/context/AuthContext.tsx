@@ -18,6 +18,7 @@ interface AuthContextType {
   loading: boolean;
 }
 
+// מספק מצב ברירת מחדל להקשר האימות לפני חיבורו לספק.
 const AuthContext = createContext<AuthContextType>({
   user: null,
   token: null,
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
 });
 
+// מנהל את מצב ההתחברות, אחסונו והגנת הנתיבים באפליקציה.
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
 
+  // משחזר את המשתמש והאסימון מהאחסון המקומי בעת טעינת האפליקציה.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       try {
@@ -53,14 +56,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
+  // מזהה את מסכי הכניסה וההרשמה שאינם דורשים התחברות.
   const isPublicRoute = pathname === '/login' || pathname === '/register';
 
+  // מעביר משתמש לא מחובר מדפים פרטיים אל מסך ההתחברות.
   useEffect(() => {
     if (!loading && !token && !isPublicRoute) {
       router.replace('/login');
     }
   }, [isPublicRoute, loading, router, token]);
 
+  // שומר פרטי התחברות ומעביר את המשתמש ללוח הבקרה.
   const login = (newToken: string, userData: User) => {
     localStorage.setItem('token', newToken);
     localStorage.setItem('user', JSON.stringify(userData));
@@ -69,6 +75,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     router.push('/dashboard');
   };
 
+  // מסיר את פרטי ההתחברות השמורים ומעביר למסך הכניסה.
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -84,4 +91,5 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// מחזיר את הקשר האימות עבור קומפוננטות הצרכן.
 export const useAuth = () => useContext(AuthContext);

@@ -1,8 +1,10 @@
 const { Agent, setDefaultOpenAIKey } = require("@openai/agents");
 const { MongoSession } = require("./mongoSession.js");
 
+// מגדיר את מפתח ברירת המחדל לשימוש בסוכני OpenAI.
 setDefaultOpenAIKey(process.env.OPEN_AI_KEY);
 
+// הגדרות הסוכן לשיחה בעברית ולסיוע בניהול CRM.
 const crmAssistantAgent = new Agent({
   name: "CRM Assistant",
   instructions: `
@@ -15,6 +17,7 @@ const crmAssistantAgent = new Agent({
   model: "gpt-4o-mini",
 });
 
+// יוצר אחסון שיחה המשויך למשתמש.
 function getUserMemorySession(userId) {
   return new MongoSession(userId);
 }

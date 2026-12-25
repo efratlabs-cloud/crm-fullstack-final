@@ -18,6 +18,7 @@ interface Customer {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+// בודק את סוג התשובה וממיר שגיאות HTTP להודעות מתאימות.
 async function readResponse(response: Response) {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
@@ -32,6 +33,7 @@ async function readResponse(response: Response) {
   return data;
 }
 
+// ממיר מספר טלפון ישראלי לקישור WhatsApp בפורמט בינלאומי.
 function getWhatsAppUrl(phone: string) {
   const digits = phone.replace(/\D/g, "");
   const internationalDigits =
@@ -39,13 +41,16 @@ function getWhatsAppUrl(phone: string) {
   return `https://wa.me/${internationalDigits}`;
 }
 
+// מציג לקוחות משלמים עם חיפוש, פרטי קשר וסיכומי עסקה.
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
+  // טוען מהשרת לידים שמצבם לקוח משלם.
   useEffect(() => {
+    // מביא את הלקוחות ומוודא שהתגובה היא רשימה תקינה.
     const fetchCustomers = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -70,6 +75,7 @@ export default function CustomersPage() {
     void fetchCustomers();
   }, []);
 
+  // מסנן לקוחות לפי שם, אימייל, טלפון או סוג השירות.
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("he");
     if (!query) return customers;
@@ -82,6 +88,7 @@ export default function CustomersPage() {
     );
   }, [customers, search]);
 
+  // מציג מצב טעינה עד להשלמת שליפת הלקוחות.
   if (loading) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">
@@ -90,6 +97,7 @@ export default function CustomersPage() {
     );
   }
 
+  // מציג סיכום, שדה חיפוש ורשומות לקוחות או הודעה כשאין תוצאות.
   return (
     <div className="space-y-7 py-6" dir="rtl">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

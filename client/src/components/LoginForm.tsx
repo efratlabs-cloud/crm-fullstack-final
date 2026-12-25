@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
+// מציג טופס כניסה ומנהל את בקשת ההתחברות לשרת.
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +13,7 @@ export default function LoginForm() {
   // שליפת פונקציית ה-login מתוך ה-AuthContext הגלובלי
   const { login } = useAuth();
 
+  // שולח פרטי כניסה ומעדכן את מצב המשתמש לאחר אימות מוצלח.
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
@@ -34,6 +36,7 @@ export default function LoginForm() {
         throw new Error(data.message || "שגיאה בהתחברות למערכת");
       }
 
+      // שומר את פרטי המשתמש והאסימון דרך מנגנון האימות הגלובלי.
       // שמירת הטוקן ונתוני המשתמש ב-Context וב-localStorage ומעבר אוטומטי לדאשבורד
       login(data.token, {
         _id: data._id || data.userId,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import GoogleButton from "@/components/GoogleButton";
 import RegisterForm from "@/components/RegisterForm";
 
+// מציג את מסך יצירת החשבון עם הרשמה רגילה או באמצעות Google.
 export default function RegisterPage() {
   return (
     <main className="flex min-h-[calc(100dvh-4rem)] items-start justify-center bg-slate-100 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">

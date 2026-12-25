@@ -7,7 +7,9 @@ import type {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+// מייצג שגיאת API יחד עם קוד המצב שהחזיר השרת.
 export class ApiError extends Error {
+  // שומר את פרטי השגיאה ואת קוד התגובה לצורך טיפול מותאם.
   constructor(
     message: string,
     public readonly status: number,
@@ -17,6 +19,7 @@ export class ApiError extends Error {
   }
 }
 
+// שולח בקשת API מאומתת, מפענח את התשובה ומדווח על שגיאות HTTP.
 async function request<T>(
   path: string,
   token: string,
@@ -24,6 +27,7 @@ async function request<T>(
 ): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
+  // מגדיר סוג תוכן JSON כאשר הבקשה כוללת גוף ולא הוגדר סוג אחר.
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -32,6 +36,7 @@ async function request<T>(
     ...options,
     headers,
   });
+  // מפענח JSON רק כאשר השרת מצהיר שהתשובה בפורמט זה.
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json")
     ? await response.json()
@@ -46,6 +51,7 @@ async function request<T>(
   return data as T;
 }
 
+// שולף פעילויות לפי חודש, שנה ומסננים אופציונליים.
 export function listActivities(
   token: string,
   filters: {
@@ -64,10 +70,12 @@ export function listActivities(
   return request<Activity[]>(`/api/activities?${params.toString()}`, token);
 }
 
+// שולף פעילות יחידה לפי מזהה.
 export function getActivity(token: string, id: string) {
   return request<Activity>(`/api/activities/${encodeURIComponent(id)}`, token);
 }
 
+// יוצר פעילות חדשה באמצעות נתוני הטופס.
 export function createActivity(token: string, input: ActivityInput) {
   return request<Activity>("/api/activities", token, {
     method: "POST",
@@ -75,6 +83,7 @@ export function createActivity(token: string, input: ActivityInput) {
   });
 }
 
+// מעדכן את השדות שנבחרו בפעילות קיימת.
 export function updateActivity(
   token: string,
   id: string,
@@ -94,6 +103,7 @@ export function updateActivity(
   });
 }
 
+// מוחק פעילות לפי מזהה.
 export function deleteActivity(token: string, id: string) {
   return request<{ message: string; id: string }>(
     `/api/activities/${encodeURIComponent(id)}`,
@@ -102,10 +112,12 @@ export function deleteActivity(token: string, id: string) {
   );
 }
 
+// שולף את רשימת הלידים לשימוש בבחירת שיוך.
 export function listLeads(token: string) {
   return request<LeadOption[]>("/api/leads", token);
 }
 
+// טוען לקוחות, או משתמש בלידים משלמים אם נתיב הלקוחות אינו קיים.
 export async function listCustomers(
   token: string,
   leads: LeadOption[],
@@ -116,6 +128,7 @@ export async function listCustomers(
     >("/api/customers", token);
     return Array.isArray(data) ? data : data.customers;
   } catch (error) {
+    // במקרה של נתיב לא קיים, יוצר אפשרויות לקוח מתוך לידים משלמים.
     if (error instanceof ApiError && error.status === 404) {
       return leads
         .filter((lead) => lead.status === "לקוח משלם")

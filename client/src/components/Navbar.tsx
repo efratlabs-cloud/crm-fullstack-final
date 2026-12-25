@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Greeting from "./Greeting";
 
+// מציג ניווט, פרטי משתמש ופעולות מותאמות למסך ולמצב ההתחברות.
 export default function Navbar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  // מגדיר את קישורי הניווט הראשיים של המערכת.
   const navLinks = [
     { name: "דאשבורד", href: "/dashboard" },
     { name: "ניהול לידים", href: "/leads" },
@@ -22,11 +24,13 @@ export default function Navbar() {
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
+  // סוגר את תפריט המובייל בעת מעבר בין נתיבים.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setIsMenuOpen(false), 0);
     return () => window.clearTimeout(timeoutId);
   }, [pathname]);
 
+  // במסכי האימות מוצגים קישור ראשי וקישור למעבר בין כניסה להרשמה.
   if (isAuthPage) {
     return (
       <nav className="bg-white shadow-sm border-b border-gray-200">
@@ -51,6 +55,7 @@ export default function Navbar() {
     ? user.name.trim().charAt(0).toUpperCase()
     : "U";
 
+  // בוחר תווית וצבע לתגית לפי תפקיד המשתמש.
   const getRoleBadge = (role?: string) => {
     switch (role) {
       case "Super-Admin":
@@ -79,10 +84,12 @@ export default function Navbar() {
   };
 
   const roleBadge = getRoleBadge(user?.role);
+  // סוגר את תפריט המובייל לפני ניתוק המשתמש.
   const handleLogout = () => {
     setIsMenuOpen(false);
     logout();
   };
+  // יוצר קישורי ניווט עם סימון הנתיב הפעיל ותמיכה בתפריט המובייל.
   const renderNavLinks = (mobile = false) =>
     navLinks.map((link) => {
       const isActive =
@@ -108,6 +115,7 @@ export default function Navbar() {
       );
     });
 
+  // מציג את שם המשתמש, תפקידו, ברכת היום ותמונת ראשי התיבות.
   const renderUserDetails = () => (
     <div
       className="flex min-w-0 items-center gap-3 pl-2 border-l border-gray-200"

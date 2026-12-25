@@ -27,6 +27,7 @@ interface Lead {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+// ממיר תאריך לפורמט YYYY-MM-DD בהתאם לאזור הזמן המקומי.
 const toDateString = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -34,12 +35,14 @@ const toDateString = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
+// מתרגם את מצב הפעילות לתווית בעברית.
 const getActivityStatusLabel = (activity: Activity) => {
   if (activity.status === "completed") return "הושלמה";
   if (activity.status === "cancelled") return "בוטלה";
   return "פתוחה";
 };
 
+// מחזיר מחלקות עיצוב לפי סוג הפעילות והסטטוס שלה.
 const getActivityClasses = (activity: Activity) => {
   if (activity.type === "meeting") {
     return "bg-blue-50 text-blue-700";
@@ -53,6 +56,7 @@ const getActivityClasses = (activity: Activity) => {
   return "bg-amber-50 text-amber-800";
 };
 
+// מציג מדדי CRM, פעילויות היום ורשומות לקוחות ופרויקטים.
 export default function DashboardPage() {
   const { token } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -72,7 +76,9 @@ export default function DashboardPage() {
     month: "long",
   }).format(today);
 
+  // טוען פרויקטים ולידים במקביל לצורך הצגת המדדים והסיכומים.
   useEffect(() => {
+    // מביא נתוני פרויקטים ולידים ומעדכן את מצב לוח הבקרה.
     const fetchDashboardData = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -107,6 +113,7 @@ export default function DashboardPage() {
     fetchDashboardData();
   }, []);
 
+  // טוען פעילויות לחודש הנוכחי ומסנן מהן את הפעילויות של היום.
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -139,6 +146,7 @@ export default function DashboardPage() {
   }, [todayDate, todayMonth, todayYear, token]);
 
   // חישוב נתונים לכרטיסיות הסיכום
+  // מחשב מדדים מסכמים לפי מצב הפרויקטים, הלידים והצעות המחיר.
   const activeProjectsCount = projects.filter(
     (p) => p.status === "בביצוע" || !p.status,
   ).length;
@@ -151,6 +159,7 @@ export default function DashboardPage() {
     0,
   );
 
+  // מציג מצב טעינה עד להשלמת שליפת נתוני לוח הבקרה.
   if (loading)
     return (
       <div className="p-8 text-center text-slate-600">
@@ -158,6 +167,7 @@ export default function DashboardPage() {
       </div>
     );
 
+  // מציג נתוני ביצועים, פעילויות היום וקישורים לאזורי המערכת.
   return (
     <div className="space-y-5 py-2" dir="rtl">
       {/* כותרת ראשית */}

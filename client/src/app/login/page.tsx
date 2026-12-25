@@ -4,6 +4,7 @@ import GoogleButton from "@/components/GoogleButton";
 import LoginForm from "@/components/LoginForm";
 import Link from "next/link";
 
+// מציג את מסך הכניסה עם אפשרויות התחברות באמצעות סיסמה או Google.
 export default function LoginPage() {
   return (
     <main className="flex min-h-[calc(100dvh-4rem)] items-start justify-center bg-slate-100 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">

@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 
+// מגדיר את פרטי הליד, מצב הטיפול בו והשיוכים למשתמש ולנתוני AI.
 const leadSchema = new mongoose.Schema(
   {
     name: {
@@ -20,6 +21,7 @@ const leadSchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 11,
+      // מנרמל מספר ישראלי תקין לפורמט עם מקף אחרי הקידומת.
       set: (value) => {
         if (typeof value !== "string") return value;
 
@@ -36,6 +38,7 @@ const leadSchema = new mongoose.Schema(
         return `${digits.slice(0, prefixLength)}-${digits.slice(prefixLength)}`;
       },
       validate: {
+        // מוודא שמספר הטלפון שמור בפורמט ישראלי תקין עם מקף.
         validator: /^(?:0[2-4]|0[89]|05\d|07[2-9])-\d{7}$/,
         message:
           "מספר הטלפון אינו תקין. יש להזין מספר ישראלי, לדוגמה: 0501234567 או 050-1234567.",

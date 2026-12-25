@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+// מתחבר למסד הנתונים ומדווח על הצלחה או על כשל בחיבור.
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGO_URI);

@@ -3,6 +3,7 @@ const Lead = require('../models/Lead');
 
 // @desc    שליפת כל הפרויקטים (כולל נתוני הליד המקושר)
 // @route   GET /api/projects
+// שולף את כל הפרויקטים עם פרטי הליד ומחזיר אותם לפי סדר יצירה יורד.
 const getProjects = async (req, res) => {
   try {
     const projects = await Project.find({})
@@ -17,6 +18,7 @@ const getProjects = async (req, res) => {
 
 // @desc    שליפת פרויקט בודד לפי מזהה
 // @route   GET /api/projects/:id
+// שולף פרויקט לפי מזהה ומחזיר שגיאה אם אינו קיים.
 const getProjectById = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id).populate('lead');
@@ -33,6 +35,7 @@ const getProjectById = async (req, res) => {
 
 // @desc    יצירת פרויקט חדש (מקושר לליד)
 // @route   POST /api/projects
+// בודק את פרטי הפרויקט והליד, יוצר פרויקט ומחזיר אותו עם פרטי הליד.
 const createProject = async (req, res) => {
   try {
     const { name, description, lead, status, budget, deadline } = req.body;
@@ -66,6 +69,7 @@ const createProject = async (req, res) => {
 
 // @desc    עדכון פרויקט קיים
 // @route   PUT /api/projects/:id
+// מעדכן פרויקט קיים תוך הפעלת בדיקות המודל.
 const updateProject = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id);
@@ -88,6 +92,7 @@ const updateProject = async (req, res) => {
 
 // @desc    מחיקת פרויקט
 // @route   DELETE /api/projects/:id
+// מוחק פרויקט קיים ומחזיר אישור מחיקה.
 const deleteProject = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id);

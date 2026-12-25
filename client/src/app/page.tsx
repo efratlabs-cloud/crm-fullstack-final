@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+// מציג דף פתיחה עם קישורים מהירים לאזורים המרכזיים במערכת.
 export default function Home() {
   return (
     <>

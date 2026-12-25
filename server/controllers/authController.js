@@ -5,6 +5,7 @@ const { OAuth2Client } = require("google-auth-library");
 
 const googleClient = new OAuth2Client();
 
+// בודק אם כתובת האימייל מוגדרת כמנהלת ברשימת הסביבה.
 const isAdminEmail = (email) => {
   const adminEmails = process.env.ADMIN_EMAILS
     ? process.env.ADMIN_EMAILS.split(",").map((e) => e.trim().toLowerCase())
@@ -12,6 +13,7 @@ const isAdminEmail = (email) => {
   return adminEmails.includes(email.toLowerCase());
 };
 
+// יוצר אסימון JWT עם מזהה המשתמש ותפקידו.
 const generateToken = (id, role) => {
   return jwt.sign({ id, role }, process.env.JWT_SECRET, {
     expiresIn: "7d",
@@ -20,6 +22,7 @@ const generateToken = (id, role) => {
 
 // @desc הרשמת משתמש חדש
 // @route POST /api/auth/register
+// מאמת את נתוני ההרשמה, שומר משתמש חדש ומחזיר אסימון התחברות.
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -70,6 +73,7 @@ const registerUser = async (req, res) => {
 
 // @desc התחברות משתמש קיים
 // @route POST /api/auth/login
+// מאמת את פרטי המשתמש הקיים ומחזיר אסימון התחברות.
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -107,6 +111,7 @@ const loginUser = async (req, res) => {
 
 // @desc Verify a Google ID token and sign in or register the Google user
 // @route POST /api/auth/google-login
+// מאמת אסימון Google, מאתר או יוצר משתמש ומחזיר אסימון מערכת.
 const googleLogin = async (req, res) => {
   try {
     const { credential } = req.body || {};
@@ -122,6 +127,7 @@ const googleLogin = async (req, res) => {
       return res.status(400).json({ message: "חסר אישור התחברות מ-Google." });
     }
 
+    // מאמת את אסימון Google ומחלץ ממנו את פרטי החשבון.
     let googleUser;
     try {
       const ticket = await googleClient.verifyIdToken({
@@ -147,6 +153,7 @@ const googleLogin = async (req, res) => {
     const email = googleUser.email.toLowerCase();
     const shouldBeAdmin = isAdminEmail(email);
 
+    // מחפש משתמש לפי מזהה Google, ולאחר מכן לפי כתובת אימייל לצורך שיוך חשבון.
     let user = await User.findOne({ googleId: googleUser.sub });
     if (!user) {
       user = await User.findOne({ email });
@@ -158,6 +165,7 @@ const googleLogin = async (req, res) => {
     }
 
     if (!user) {
+      // יוצר משתמש חדש לאחר אימות חשבון Google.
       user = await User.create({
         name: googleUser.name || email.split("@")[0],
         email,
@@ -165,6 +173,7 @@ const googleLogin = async (req, res) => {
         role: shouldBeAdmin ? "admin" : "user",
       });
     } else {
+      // משייך את חשבון Google למשתמש קיים ומעדכן תפקיד מנהל לפי הצורך.
       let updated = false;
       if (!user.googleId) {
         user.googleId = googleUser.sub;
@@ -194,6 +203,7 @@ const googleLogin = async (req, res) => {
 
 // @desc קבלת פרטי המשתמש המחובר
 // @route GET /api/auth/me
+// מחזיר את פרטי המשתמש שצורפו לבקשה על ידי אימות ההרשאה.
 const getMe = async (req, res) => {
   res.status(200).json(req.user);
 };

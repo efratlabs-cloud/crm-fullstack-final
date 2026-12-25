@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
+// מציג טופס הרשמה ושולח את פרטי המשתמש לשרת.
 export default function RegisterForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -12,10 +13,12 @@ export default function RegisterForm() {
 
   const { login } = useAuth();
 
+  // מאמת את הסיסמה, שולח בקשת הרשמה ומחבר את המשתמש לאחר הצלחה.
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
 
+    // מוודא שהסיסמה עומדת בדרישת האורך לפני פנייה לשרת.
     if (password.length < 6) {
       setError("הסיסמה חייבת להכיל לפחות 6 תווים");
       return;
@@ -40,6 +43,7 @@ export default function RegisterForm() {
         throw new Error(data.message || "שגיאה בהרשמה למערכת");
       }
 
+      // מעביר את פרטי המשתמש והאסימון למנגנון האימות הגלובלי.
       // חיבור אוטומטי מיד לאחר הרשמה מוצלחת עם התפקיד שהשרת קבע לו
       login(data.token, {
         _id: data._id || data.userId,

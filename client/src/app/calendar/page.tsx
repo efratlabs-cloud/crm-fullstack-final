@@ -22,6 +22,7 @@ import type {
 const weekDays = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
+// ממיר תאריך לפורמט YYYY-MM-DD באזור הזמן המקומי.
 const toDateString = (date: Date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -29,6 +30,7 @@ const toDateString = (date: Date) => {
   return `${year}-${month}-${day}`;
 };
 
+// בוחר צבעים לפעילות לפי סוגה והסטטוס הנוכחי.
 const activityColorClasses = (activity: Activity) => {
   if (activity.type === "meeting") {
     return "bg-blue-100 text-blue-800 hover:bg-blue-200";
@@ -42,6 +44,7 @@ const activityColorClasses = (activity: Activity) => {
   return "bg-amber-100 text-amber-900 hover:bg-amber-200";
 };
 
+// יוצר ערכי ברירת מחדל לטופס פעילות חדשה.
 const createEmptyDraft = (): ActivityInput => ({
   type: "task",
   title: "",
@@ -58,6 +61,7 @@ interface ActivityDragState {
   pointerType: string;
 }
 
+// מנהל תצוגות חודש ויום, סינון פעילויות, גרירה ויצירת פעילות.
 export default function CalendarPage() {
   const router = useRouter();
   const { token } = useAuth();
@@ -98,6 +102,7 @@ export default function CalendarPage() {
     year: "numeric",
   }).format(today);
 
+  // בונה את תאי הימים של החודש, כולל תאים ריקים לפני תחילתו.
   const calendarDays = useMemo(() => {
     const firstWeekday = new Date(year, month - 1, 1).getDay();
     const daysInMonth = new Date(year, month, 0).getDate();
@@ -113,6 +118,7 @@ export default function CalendarPage() {
     });
   }, [month, year]);
 
+  // מאחד אנשי קשר מרשימות הלידים והלקוחות וממיין לפי שם.
   const contacts = useMemo(() => {
     const leadIds = new Set(leads.map((lead) => lead._id));
     return [
@@ -129,11 +135,13 @@ export default function CalendarPage() {
     ].sort((a, b) => (a.name || "").localeCompare(b.name || "", "he"));
   }, [customers, leads]);
 
+  // טוען את הלידים והלקוחות הזמינים לבחירת איש קשר.
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
     const loadingTimeout = window.setTimeout(() => setOptionsLoading(true), 0);
 
+    // מביא רשימות אנשי קשר ומבטל עדכונים אם האפקט הסתיים.
     const loadOptions = async () => {
       try {
         const availableLeads = await listLeads(token);
@@ -162,6 +170,7 @@ export default function CalendarPage() {
     };
   }, [token]);
 
+  // טוען פעילויות לחודש הנבחר לפי המסננים הפעילים.
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -198,6 +207,7 @@ export default function CalendarPage() {
     };
   }, [customerFilter, month, token, typeFilter, year]);
 
+  // מעדכן את תאריך הפעילות בשרת ומסנכרן את הרשימה המקומית.
   const moveActivityToDate = useCallback(
     async (activityId: string, date: string) => {
       const activity = activities.find((item) => item._id === activityId);
@@ -226,7 +236,9 @@ export default function CalendarPage() {
     [activities, token],
   );
 
+  // מנהל גרירת פעילויות במגע ומנקה מאזינים בעת סיום האפקט.
   useEffect(() => {
+    // מזהה תחילת גרירה במגע ומעדכן את התא שמתחת למצביע.
     const handlePointerMove = (event: PointerEvent) => {
       const drag = activityDragRef.current;
       if (!drag || drag.pointerType === "mouse" || nativeDragRef.current)
@@ -249,6 +261,7 @@ export default function CalendarPage() {
       setDragOverDate(target?.dataset.calendarDate || null);
     };
 
+    // מסיים גרירת מגע ומעביר את הפעילות לתאריך היעד שנבחר.
     const handlePointerUp = (event: PointerEvent) => {
       const drag = activityDragRef.current;
       activityDragRef.current = null;
@@ -274,6 +287,7 @@ export default function CalendarPage() {
       void moveActivityToDate(drag.activityId, targetDate);
     };
 
+    // מאפס את מצב הגרירה אם אירוע המגע בוטל.
     const handlePointerCancel = () => {
       activityDragRef.current = null;
       setDraggingActivityId(null);
@@ -290,6 +304,7 @@ export default function CalendarPage() {
     };
   }, [moveActivityToDate]);
 
+  // מקבץ פעילויות לפי תאריך לצורך הצגתן בלוח החודשי.
   const activitiesByDate = useMemo(() => {
     const grouped = new Map<string, Activity[]>();
     for (const activity of activities) {
@@ -300,6 +315,7 @@ export default function CalendarPage() {
     return grouped;
   }, [activities]);
 
+  // מקבץ את פעילויות היום לפי שעה לצורך תצוגה יומית.
   const activitiesByHour = useMemo(() => {
     const grouped = Array.from({ length: 24 }, () => [] as Activity[]);
     for (const activity of activities) {
@@ -310,10 +326,12 @@ export default function CalendarPage() {
     return grouped;
   }, [activities, todayDate]);
 
+  // משנה את החודש המוצג לפי הכיוון שנבחר.
   const changeMonth = (amount: number) => {
     setCurrentMonth(new Date(year, month - 1 + amount, 1));
   };
 
+  // מאפס את הטופס ופותח אותו עבור התאריך שנבחר.
   const openCreateDialog = (date = toDateString(new Date())) => {
     setDraft({ ...createEmptyDraft(), date });
     setSelectedContact("");
@@ -321,6 +339,7 @@ export default function CalendarPage() {
     setIsCreateOpen(true);
   };
 
+  // מאמת ושומר פעילות חדשה, משייך איש קשר ומעדכן את היומן.
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token) return;
@@ -358,6 +377,7 @@ export default function CalendarPage() {
     }
   };
 
+  // מציג מסננים, תצוגת יומן לפי חודש או יום וטופס יצירה.
   return (
     <section className="space-y-6 py-6" dir="rtl">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -536,6 +556,7 @@ export default function CalendarPage() {
           </span>
         </div>
 
+        {/* מציג טעינה, לוח יומי לפי שעות או לוח חודשי בהתאם לבחירה. */}
         {loading ? (
           <div className="p-12 text-center text-sm text-slate-500">
             טוען את היומן...
@@ -720,6 +741,7 @@ export default function CalendarPage() {
         )}
       </section>
 
+      {/* מציג חלונית ליצירת פעילות כאשר הטופס פתוח. */}
       {isCreateOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4"

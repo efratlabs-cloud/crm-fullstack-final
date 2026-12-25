@@ -2,6 +2,7 @@ const Lead = require("../models/Lead.js");
 
 // @desc שליפת כל הלידים (עם אפשרות לסינון לפי סטטוס או חיפוש)
 // @route GET /api/leads
+// בונה מסננים מתוך פרמטרי הבקשה ושולף לידים עם פרטי המשויך אליהם.
 const getLeads = async (req, res) => {
   try {
     const { status, serviceType } = req.query;
@@ -24,6 +25,7 @@ const getLeads = async (req, res) => {
 
 // @desc שליפת ליד בודד לפי מזהה (ID)
 // @route GET /api/leads/:id
+// שולף ליד לפי מזהה ומחזיר שגיאה אם הליד אינו קיים.
 const getLeadById = async (req, res) => {
   try {
     const leadId = req.params.id;
@@ -43,6 +45,7 @@ const getLeadById = async (req, res) => {
 
 // @desc יצירת ליד חדש
 // @route POST /api/leads
+// יוצר ליד מפרטי הבקשה ומשייך אותו למשתמש המחובר.
 const createLead = async (req, res) => {
   try {
     const { name, email, phone, status, notes, serviceType } = req.body;
@@ -65,6 +68,7 @@ const createLead = async (req, res) => {
 
 // @desc עדכון ליד קיים (שינוי סטטוס, עריכת פרטים או שמירת טקסט AI)
 // @route PUT /api/leads/:id
+// מעדכן ליד קיים ומחזיר את פרטי המשתמש המשויך.
 const updateLead = async (req, res) => {
   try {
     const leadId = req.params.id;
@@ -90,6 +94,7 @@ const updateLead = async (req, res) => {
 
 // @desc מחיקת ליד
 // @route DELETE /api/leads/:id
+// מוחק ליד קיים ומחזיר אישור מחיקה.
 const deleteLead = async (req, res) => {
   try {
     const lead = await Lead.findById(req.params.id);

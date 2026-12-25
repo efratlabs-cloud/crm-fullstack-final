@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+// מגדיר פרויקט, את שיוכו לליד ואת פרטי ההתקדמות והתקציב.
 const projectSchema = new mongoose.Schema(
   {
     name: {

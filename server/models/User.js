@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
+// מגדיר את מבנה המשתמש, פרטי ההתחברות והתפקיד במערכת.
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -18,6 +19,7 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
+      // דורש סיסמה רק למשתמש שאינו מתחבר באמצעות Google.
       required: function () {
         return !this.googleId;
       },
@@ -37,6 +39,7 @@ const userSchema = new mongoose.Schema(
 );
 
 // פונקציית עזר להשוואת סיסמה בהתחברות מול passwordHash
+// משווה סיסמה שהוזנה לגיבוב השמור של המשתמש.
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.passwordHash);
 };

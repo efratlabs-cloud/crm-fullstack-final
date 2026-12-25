@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Activity = require("../models/Activity");
 const Lead = require("../models/Lead");
 
+// בודק שהתאריך הוא תאריך לוח תקין בפורמט YYYY-MM-DD.
 const isValidDate = (date) => {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return false;
@@ -13,9 +14,11 @@ const isValidDate = (date) => {
   );
 };
 
+// בודק שהשעה היא בפורמט 24 שעות HH:mm.
 const isValidTime = (time) =>
   typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 
+// מוסיף לתוצאת הפעילות את פרטי הליד והלקוח, אם המודל זמין.
 const populateRelations = (query) => {
   let populatedQuery = query.populate(
     "lead",
@@ -31,6 +34,7 @@ const populateRelations = (query) => {
   return populatedQuery;
 };
 
+// משלים פרטי לקוח מתוך מודל הלידים כשמודל Customer אינו קיים.
 const populateCustomerFallback = async (activities) => {
   if (mongoose.models.Customer || activities.length === 0) {
     return activities.map((activity) =>
@@ -71,6 +75,7 @@ const populateCustomerFallback = async (activities) => {
   });
 };
 
+// מאמת מזהה וקיום של הפניה למודל ומחזיר שגיאה אם אינה תקינה.
 const validateReference = async (id, model, fallbackModel, label) => {
   if (id === undefined || id === null || id === "") return null;
   if (!mongoose.isValidObjectId(id)) {
@@ -81,6 +86,7 @@ const validateReference = async (id, model, fallbackModel, label) => {
   return exists ? null : { message: `${label} לא נמצא` };
 };
 
+// מדווח על שגיאה ומחזיר קוד HTTP מתאים לסוג השגיאה.
 const sendError = (res, error, message) => {
   console.error(message, error);
   const status =
@@ -88,11 +94,13 @@ const sendError = (res, error, message) => {
   return res.status(status).json({ message, error: error.message });
 };
 
+// מסנן פעילויות לפי לקוח, סוג, חודש או שנה ומחזיר אותן בסדר כרונולוגי.
 const getActivities = async (req, res) => {
   try {
     const { customerId, month, year, type } = req.query;
     const filter = {};
 
+    // מאמת מזהה לקוח וסוג פעילות לפני הוספתם למסנן.
     if (customerId) {
       if (!mongoose.isValidObjectId(customerId)) {
         return res.status(400).json({ message: "מזהה לקוח לא תקין" });
@@ -107,6 +115,7 @@ const getActivities = async (req, res) => {
       filter.type = type;
     }
 
+    // מאמת פרטי שנה וחודש ובונה טווח תאריכים או מסנן מתאים.
     if (year !== undefined) {
       const yearNumber = Number(year);
       if (!Number.isInteger(yearNumber) || yearNumber < 1900 || yearNumber > 9999) {
@@ -144,6 +153,7 @@ const getActivities = async (req, res) => {
   }
 };
 
+// שולף פעילות לפי מזהה ומחזיר את פרטי הקשרים שלה.
 const getActivityById = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -164,6 +174,7 @@ const getActivityById = async (req, res) => {
   }
 };
 
+// מאמת את נתוני הפעילות והשיוכים, יוצר רשומה ומחזיר אותה עם פרטים מורחבים.
 const createActivity = async (req, res) => {
   try {
     const {
@@ -191,6 +202,7 @@ const createActivity = async (req, res) => {
       return res.status(400).json({ message: "נא להזין שעה בפורמט HH:mm" });
     }
 
+    // מוודא שהליד והלקוח המשויכים קיימים ושהמזהים שלהם תקינים.
     const leadError = await validateReference(lead, Lead, Lead, "הליד");
     if (leadError) return res.status(400).json(leadError);
     const Customer = mongoose.models.Customer;
@@ -202,6 +214,7 @@ const createActivity = async (req, res) => {
     );
     if (customerError) return res.status(400).json(customerError);
 
+    // דורש מספר פגישה תקין כאשר סוג הפעילות הוא פגישה.
     let selectedMeetingNumber;
     if (type === "meeting") {
       selectedMeetingNumber = Number(meetingNumber);
@@ -241,6 +254,7 @@ const createActivity = async (req, res) => {
   }
 };
 
+// מאמת ומעדכן את שדות הפעילות המותרים, כולל סוג ומספר פגישה.
 const updateActivity = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
@@ -260,6 +274,7 @@ const updateActivity = async (req, res) => {
     );
     const nextType = hasTypeUpdate ? updates.type : activity.type;
 
+    // בודק התאמה בין סוג הפעילות למספר הפגישה לפני עדכון הרשומה.
     if (hasTypeUpdate && !["meeting", "task"].includes(nextType)) {
       return res.status(400).json({ message: "סוג הפעילות אינו תקין" });
     }
@@ -297,6 +312,7 @@ const updateActivity = async (req, res) => {
       activity.type = nextType;
     }
 
+    // מעדכן רק שדות מורשים ומוודא תקינות של שיוכי ליד ולקוח.
     const allowedFields = ["title", "date", "time", "lead", "customer", "notes", "status"];
     for (const field of allowedFields) {
       if (!Object.prototype.hasOwnProperty.call(updates, field)) continue;
@@ -333,6 +349,7 @@ const updateActivity = async (req, res) => {
   }
 };
 
+// מוחק פעילות קיימת לפי מזהה ומחזיר אישור.
 const deleteActivity = async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

@@ -19,14 +19,17 @@ import type {
   LeadOption,
 } from "@/types/activity";
 
+// מחזיר פרטי קשר כאשר ההפניה כבר נטענה כאובייקט.
 const getRelation = (
   value: ActivityRelation | string | null | undefined,
 ): ActivityRelation | null => (value && typeof value === "object" ? value : null);
 
+// מחלץ מזהה מתוך הפניה טעונה או ערך מזהה פשוט.
 const getRelationId = (
   value: ActivityRelation | string | null | undefined,
 ) => (typeof value === "string" ? value : value?._id || "");
 
+// מעצב תאריך בפורמט קריא בעברית.
 const formatDate = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
   return new Intl.DateTimeFormat("he-IL", {
@@ -37,6 +40,7 @@ const formatDate = (date: string) => {
   }).format(new Date(year, month - 1, day));
 };
 
+// טוען ומציג פרטי פעילות ומאפשר לשמור שינויים או למחוק אותה.
 export default function ActivityDetailsPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -59,6 +63,7 @@ export default function ActivityDetailsPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // מאחד אנשי קשר מרשימות הלידים והלקוחות לצורך בחירה.
   const contacts = useMemo(() => {
     const leadIds = new Set(leads.map((lead) => lead._id));
     return [
@@ -79,6 +84,7 @@ export default function ActivityDetailsPage() {
     ].sort((a, b) => (a.name || "").localeCompare(b.name || "", "he"));
   }, [customers, leads]);
 
+  // טוען את הפעילות וממלא את ערכי הטופס בפרטיה.
   useEffect(() => {
     if (!token || !id) return;
     let cancelled = false;
@@ -115,10 +121,12 @@ export default function ActivityDetailsPage() {
     };
   }, [id, token]);
 
+  // טוען אנשי קשר זמינים עבור בחירת שיוך הפעילות.
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
 
+    // מביא לידים ולקוחות תוך מניעת עדכון מצב לאחר ביטול האפקט.
     const loadContacts = async () => {
       try {
         const availableLeads = await listLeads(token);
@@ -144,6 +152,7 @@ export default function ActivityDetailsPage() {
     };
   }, [token]);
 
+  // מתאים את איש הקשר הנבחר להפניה השמורה בפעילות.
   useEffect(() => {
     if (!activity) return;
     const leadId = getRelationId(activity.lead);
@@ -163,6 +172,7 @@ export default function ActivityDetailsPage() {
     return () => window.clearTimeout(timeoutId);
   }, [activity, leads]);
 
+  // מאמת את פרטי הטופס, שומר את השינויים ומעדכן את התצוגה.
   const handleSave = async () => {
     if (!token || !activity) return;
     if (!title.trim() || !date || !time) {
@@ -213,6 +223,7 @@ export default function ActivityDetailsPage() {
     }
   };
 
+  // מבקש אישור למחיקה ומוחק את הפעילות מהשרת.
   const handleDelete = async () => {
     if (!token || !activity) return;
     if (!window.confirm("למחוק את הפעילות? לא ניתן לשחזר אותה לאחר המחיקה.")) {
@@ -234,6 +245,7 @@ export default function ActivityDetailsPage() {
     }
   };
 
+  // מציג מצב טעינה בזמן שליפת הפעילות.
   if (loading) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">
@@ -242,6 +254,7 @@ export default function ActivityDetailsPage() {
     );
   }
 
+  // מציג הודעה וקישור ליומן כשהפעילות אינה זמינה.
   if (!activity) {
     return (
       <section className="mx-auto max-w-3xl space-y-4 py-8" dir="rtl">
@@ -268,6 +281,7 @@ export default function ActivityDetailsPage() {
     ? selectedContactDetails || lead || customer
     : null;
 
+  // מציג פרטי פעילות, שדות עריכה ופעולות שמירה ומחיקה.
   return (
     <section className="mx-auto max-w-3xl space-y-5 py-6" dir="rtl">
       <button

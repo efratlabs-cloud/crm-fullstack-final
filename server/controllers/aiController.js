@@ -6,6 +6,7 @@ const Project = require("../models/Project");
 const User = require("../models/User");
 
 // פונקציית עזר לחילוץ מחיר מתוך טקסט
+// מאתר סכום בתיאור מחיר או בעלות ומחזיר מספר, או null אם לא נמצא.
 const extractPriceFromText = (text = "") => {
   if (!text) return null;
   const priceMatch =
@@ -20,6 +21,7 @@ const extractPriceFromText = (text = "") => {
 };
 
 // חילוץ טקסט נקי (string) מכל מבנה של פריט ב-Conversation (כולל אובייקטים של @openai/agents)
+// מחלץ טקסט מפריט שיחה, גם כשהתוכן מקונן או מורכב ממערך.
 const extractItemText = (item) => {
   if (!item) return "";
   if (typeof item === "string") return item;
@@ -50,6 +52,7 @@ const extractItemText = (item) => {
 };
 
 // המרת פריטי Conversation לטקסט היסטוריה קריא עבור ה-AI
+// מעצב עד עשר הודעות קודמות כרצף טקסט המתאים להנחיית הסוכן.
 const formatHistoryForPrompt = (items = []) => {
   if (!Array.isArray(items) || items.length === 0) {
     return "אין היסטוריית שיחות קודמת עם משתמש זה.";
@@ -69,6 +72,7 @@ const formatHistoryForPrompt = (items = []) => {
     : "אין היסטוריית שיחות קודמת עם משתמש זה.";
 };
 
+// יוצר טיוטת מעקב לליד, שומר אותה ואת השיחה ומחזיר את התוצאה.
 const generateFollowup = async (req, res) => {
   try {
     const { leadId, messageType, tone, customNotes = "" } = req.body || {};
@@ -111,6 +115,7 @@ const generateFollowup = async (req, res) => {
 
     const userName = req.user?.name ? req.user.name.trim() : "צוות Studio CRM";
 
+    // טוען הודעות קודמות כדי שהטיוטה תתאים להקשר השיחה.
     const memorySession = userId ? getUserMemorySession(userId) : null;
     const pastItems = memorySession ? await memorySession.getItems(10) : [];
     const conversationHistoryText = formatHistoryForPrompt(pastItems);
@@ -145,6 +150,7 @@ ${conversationHistoryText}
 
     const cleanOutput = String(result.finalOutput).replace(/\*\*/g, "").trim();
 
+    // שומר את טיוטת המעקב ואת המחיר שזוהה בתשובה או בהנחיות.
     lead.aiFollowUpDraft = cleanOutput.slice(0, 1000);
     const detectedPrice =
       extractPriceFromText(cleanOutput) ?? extractPriceFromText(customNotes);
@@ -153,6 +159,7 @@ ${conversationHistoryText}
     }
     await lead.save();
 
+    // מתעד את בקשת המשתמש ואת תשובת הסוכן בהיסטוריית השיחה.
     if (memorySession) {
       await memorySession.addItems([
         {
@@ -179,6 +186,7 @@ ${conversationHistoryText}
   }
 };
 
+// מעדכן טיוטת AI ומחיר של ליד ושומר את הטיוטה בשיחה לפי הצורך.
 const updateLeadAiDraft = async (req, res) => {
   try {
     const { leadId, draft, priceQuote } = req.body || {};
@@ -194,6 +202,7 @@ const updateLeadAiDraft = async (req, res) => {
     }
 
     if (typeof draft === "string") {
+      // שומר את הטיוטה ומחלץ ממנה מחיר אם ניתן לזהותו.
       lead.aiFollowUpDraft = draft.slice(0, 1000);
       const extracted = extractPriceFromText(draft);
       if (extracted !== null) {
@@ -229,6 +238,7 @@ const updateLeadAiDraft = async (req, res) => {
   }
 };
 
+// שולח הודעה לסוכן עם נתוני CRM והיסטוריית השיחה של המשתמש.
 const askAssistant = async (req, res) => {
   try {
     const userId =
@@ -240,6 +250,7 @@ const askAssistant = async (req, res) => {
     }
 
     const dbUser = userId ? await User.findById(userId).lean() : null;
+    // אוסף את הלידים והפרויקטים כדי לצרף אותם להקשר עבור הסוכן.
     const leads = await Lead.find({}).lean();
     const projects = await Project.find({}).lean();
 
@@ -288,6 +299,7 @@ ${message}
       .replace(/\*\*/g, "")
       .trim();
 
+    // שומר את הודעת המשתמש ואת תשובת הסוכן להמשך שיחה עתידי.
     await memorySession.addItems([
       { role: "user", text: String(message), createdAt: new Date() },
       { role: "assistant", text: answerText, createdAt: new Date() },
@@ -301,6 +313,7 @@ ${message}
 };
 
 // שליפת היסטוריית השיחה מה-DB והמרתה למחרוזות טקסט נקיות עבור React
+// מחזיר הודעות שיחה בפורמט נקי המתאים לתצוגה בממשק.
 const getChatHistory = async (req, res) => {
   try {
     const userId = req.user?._id || req.user?.id || req.userId;
@@ -309,6 +322,7 @@ const getChatHistory = async (req, res) => {
     const memorySession = getUserMemorySession(userId);
     const items = await memorySession.getItems(50);
 
+    // מסנן פריטים ריקים ומנרמל את תפקיד השולח עבור הממשק.
     const messages = items
       .map((item) => {
         const cleanText = extractItemText(item).trim();
@@ -327,6 +341,7 @@ const getChatHistory = async (req, res) => {
   }
 };
 
+// מוחק את היסטוריית השיחה של המשתמש המחובר.
 const clearChat = async (req, res) => {
   try {
     const userId =

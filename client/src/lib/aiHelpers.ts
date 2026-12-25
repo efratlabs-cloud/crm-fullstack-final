@@ -1,4 +1,5 @@
 // המרת מספר טלפון לפורמט בינלאומי תקין עבור WhatsApp (למשל 97254...)
+// מסיר תווים שאינם ספרות וממיר קידומת ישראלית מקומית לקידומת 972.
 export const formatWhatsAppPhone = (phone?: string): string => {
   if (!phone) return "";
   const digits = phone.replace(/[^0-9]/g, "");
@@ -9,11 +10,13 @@ export const formatWhatsAppPhone = (phone?: string): string => {
 };
 
 // פירוק שורת הנושא מגוף המייל וסידור הטקסט ל-RTL מובהק
+// מפריד בין נושא לגוף הודעת הדוא"ל ומסמן שורות גוף לכיווניות מימין לשמאל.
 export const parseEmailContent = (rawText: string, leadName: string) => {
   const lines = rawText.trim().split("\n");
   let subject = `בהמשך לשיחתנו - ${leadName}`;
   const bodyLines: string[] = [];
 
+  // מאתר שורת נושא ומרכז את שאר השורות בגוף ההודעה.
   for (const line of lines) {
     const trimmed = line.trim();
     if (/^(נושא|subject)\s*:/i.test(trimmed)) {
@@ -27,6 +30,7 @@ export const parseEmailContent = (rawText: string, leadName: string) => {
     bodyLines.shift();
   }
 
+  // מוסיף סימון RTL לשורות גוף שאינן ריקות.
   const rtlBody = bodyLines
     .map((line) => (line.trim() ? `\u200F${line}` : ""))
     .join("\n");

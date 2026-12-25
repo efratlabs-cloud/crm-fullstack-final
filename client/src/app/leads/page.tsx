@@ -49,6 +49,7 @@ const EMPTY_FORM: LeadFormValues = {
   aiFollowUpDraft: "",
 };
 
+// מנרמל מספר טלפון ישראלי תקין לפורמט קריא עם מקף.
 function formatPhone(phone: string) {
   const trimmedPhone = phone.trim();
   if (!/^(?:0[2-4]|0[89]|05\d|07[2-9])-?\d{7}$/.test(trimmedPhone)) {
@@ -61,6 +62,7 @@ function formatPhone(phone: string) {
   return `${digits.slice(0, prefixLength)}-${digits.slice(prefixLength)}`;
 }
 
+// מחזיר מחלקות עיצוב בהתאם לסטטוס הליד.
 function statusStyle(status: string) {
   switch (status) {
     case "חדש":
@@ -78,6 +80,7 @@ function statusStyle(status: string) {
   }
 }
 
+// בודק את סוג התשובה וממיר שגיאות HTTP להודעות מתאימות.
 async function readResponse(response: Response) {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
@@ -92,6 +95,7 @@ async function readResponse(response: Response) {
   return data;
 }
 
+// מציג טופס יצירה או עריכה ומעדכן את ערכי השדות.
 function LeadForm({
   initialLead,
   saving,
@@ -120,6 +124,7 @@ function LeadForm({
       : EMPTY_FORM,
   );
 
+  // מעדכן שדה יחיד תוך שמירה על שאר ערכי הטופס.
   const updateField = <K extends keyof LeadFormValues>(
     key: K,
     value: LeadFormValues[K],
@@ -130,9 +135,11 @@ function LeadForm({
   const fieldClass =
     "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100";
 
+  // מציג את שדות הליד ואת פעולות השמירה והביטול.
   return (
     <form
       onSubmit={(event) => {
+        // מונע שליחת טופס רגילה ומעביר את הערכים לשמירה.
         event.preventDefault();
         void onSave(values);
       }}
@@ -292,6 +299,7 @@ function LeadForm({
   );
 }
 
+// מנהל טעינה, חיפוש, סינון, יצירה, עריכה ומחיקה של לידים.
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -304,6 +312,7 @@ export default function LeadsPage() {
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
+  // טוען מחדש את רשימת הלידים ומוודא שהתגובה היא מערך.
   const fetchLeads = useCallback(async () => {
     const token = localStorage.getItem("token");
     const response = await fetch(`${API_URL}/api/leads`, {
@@ -316,7 +325,9 @@ export default function LeadsPage() {
     setLeads(data);
   }, []);
 
+  // טוען לידים בפתיחת העמוד ומטפל במצב טעינה ובשגיאות.
   useEffect(() => {
+    // מבצע את שליפת הלידים ומעדכן את מצב הטעינה בסיום.
     const loadLeads = async () => {
       try {
         await fetchLeads();
@@ -329,6 +340,7 @@ export default function LeadsPage() {
     void loadLeads();
   }, [fetchLeads]);
 
+  // מגלול אל טופס הליד לאחר פתיחתו או בחירת ליד לעריכה.
   useEffect(() => {
     if (!showForm) return;
 
@@ -338,11 +350,13 @@ export default function LeadsPage() {
     });
   }, [showForm, editingLead]);
 
+  // מסיר מהרשימה את הלידים שכבר סומנו כלקוחות משלמים.
   const leadOnlyList = useMemo(
     () => leads.filter((lead) => lead.status !== "לקוח משלם"),
     [leads],
   );
 
+  // מסנן את הלידים לפי סטטוס ומילות חיפוש.
   const filteredLeads = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("he");
     return leadOnlyList.filter((lead) => {
@@ -360,11 +374,13 @@ export default function LeadsPage() {
     });
   }, [leadOnlyList, search, statusFilter]);
 
+  // סוגר את הטופס ומאפס את הליד שנבחר לעריכה.
   const closeForm = () => {
     setShowForm(false);
     setEditingLead(null);
   };
 
+  // יוצר ליד חדש או מעדכן ליד קיים ומרענן את הרשימה.
   const saveLead = async (values: LeadFormValues) => {
     setSaving(true);
     setError("");
@@ -396,6 +412,7 @@ export default function LeadsPage() {
     }
   };
 
+  // מוחק ליד לאחר אישור ומסיר אותו מהרשימה המקומית.
   const deleteLead = async (lead: Lead) => {
     if (
       !window.confirm(`למחוק את הליד "${lead.name}"? לא ניתן לבטל פעולה זו.`)
@@ -424,6 +441,7 @@ export default function LeadsPage() {
     (lead) => lead.status === "בטיפול" || lead.status === "יצרו איתו קשר",
   ).length;
 
+  // מציג הודעת טעינה עד להשלמת שליפת הלידים.
   if (loading) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">
@@ -432,6 +450,7 @@ export default function LeadsPage() {
     );
   }
 
+  // מציג מדדי לידים, מסננים, טופס ורשומות בהתאם למצב העמוד.
   return (
     <div className="space-y-7 py-6" dir="rtl">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

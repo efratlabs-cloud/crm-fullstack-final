@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import AiResultCard, { Lead } from "@/components/AiResultCard";
 import AssistantForm from "@/components/AssistantForm";
 
+// מנהל יצירת הודעות AI ללידים, שמירת טיוטות והצגת הצעות מחיר.
 export default function AiAssistantPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedLeadId, setSelectedLeadId] = useState<string>("");
@@ -25,7 +26,9 @@ export default function AiAssistantPage() {
   const selectedLead = leads.find((l) => l._id === selectedLeadId);
 
   // שליפת רשימת הלידים מהשרת בטעינת העמוד
+  // טוען לידים בעת פתיחת העמוד ובוחר את הליד הראשון אם קיים.
   useEffect(() => {
+    // מביא לידים מהשרת ומציג הודעת שגיאה במקרה של כשל.
     const fetchLeads = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -51,6 +54,7 @@ export default function AiAssistantPage() {
   }, [API_URL]);
 
   // שמירת הטיוטה והמחיר המעודכן ב-DB של הליד
+  // שומר טיוטה עבור הליד הנבחר ומסנכרן את הנתונים המקומיים.
   const saveDraftToLeadDB = async (textToSave: string) => {
     if (!selectedLeadId || !textToSave) return;
 
@@ -90,6 +94,7 @@ export default function AiAssistantPage() {
   };
 
   // שליחת בקשה לסוכן ה-AI בשרת
+  // שולח את הגדרות ההודעה לשרת ומעדכן את התוצאה ואת פרטי הליד.
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedLeadId) {
@@ -133,6 +138,7 @@ export default function AiAssistantPage() {
       setGeneratedMessage(cleanMessage);
 
       // עדכון ה-State המקומי של הליד עם הטיוטה והמחיר שחזרו מהשרת
+      // מעדכן ברשימה המקומית את הטיוטה והמחיר שהוחזרו מהשרת.
       setLeads((prev) =>
         prev.map((l) =>
           l._id === selectedLeadId
@@ -153,6 +159,7 @@ export default function AiAssistantPage() {
     }
   };
 
+  // מעתיק את הטקסט ללוח ושומר את הטיוטה עבור הליד.
   const handleCopy = () => {
     if (!generatedMessage) return;
     navigator.clipboard.writeText(generatedMessage);
@@ -161,6 +168,7 @@ export default function AiAssistantPage() {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  // שומר את הטיוטה ומפעיל הדפסה של הצעת המחיר.
   const handlePrintQuote = () => {
     if (!generatedMessage || !selectedLead) return;
     saveDraftToLeadDB(generatedMessage);
@@ -168,6 +176,7 @@ export default function AiAssistantPage() {
     window.setTimeout(() => window.print(), 0);
   };
 
+  // מציג טופס יצירת הודעה, תוצאת AI, שיחה רציפה ואפשרות הדפסה.
   return (
     <>
       <div className="screen-content space-y-6 pt-6" dir="rtl">

@@ -20,6 +20,7 @@ interface Customer {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+// ממיר מספר טלפון ישראלי לקישור WhatsApp בפורמט בינלאומי.
 function getWhatsAppUrl(phone: string) {
   const digits = phone.replace(/\D/g, "");
   const internationalDigits =
@@ -27,13 +28,16 @@ function getWhatsAppUrl(phone: string) {
   return `https://wa.me/${internationalDigits}`;
 }
 
+// טוען ומציג פרטי לקוח, לרבות פרטי קשר והיסטוריית הצעות.
 export default function CustomerDetailsPage() {
   const params = useParams<{ id: string }>();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // טוען את הליד לפי מזהה ומוודא שמצבו לקוח משלם.
   useEffect(() => {
+    // מביא את פרטי הלקוח, בודק את התשובה ומעדכן את מצב העמוד.
     const fetchCustomer = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -62,6 +66,7 @@ export default function CustomerDetailsPage() {
     if (params.id) void fetchCustomer();
   }, [params.id]);
 
+  // מציג הודעת טעינה עד לקבלת פרטי הלקוח.
   if (loading) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">
@@ -70,6 +75,7 @@ export default function CustomerDetailsPage() {
     );
   }
 
+  // מציג הודעת שגיאה וקישור חזרה כשפרטי הלקוח אינם זמינים.
   if (error || !customer) {
     return (
       <div className="mx-auto max-w-xl py-10 text-center" dir="rtl">
@@ -87,6 +93,7 @@ export default function CustomerDetailsPage() {
     );
   }
 
+  // מציג פרטי לקוח, דרכי קשר ונתוני עסקה לאחר טעינה מוצלחת.
   return (
     <div className="mx-auto max-w-4xl space-y-6 py-6" dir="rtl">
       <Link

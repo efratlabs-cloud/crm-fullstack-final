@@ -30,6 +30,7 @@ declare global {
 
 const GOOGLE_CREDENTIAL_EVENT = "studio-crm-google-credential";
 
+// מנהל את כפתור Google, התאמת הממשק ושליחת האישורים לשרת.
 function GoogleLoginInner() {
   const { login } = useAuth();
   const { clientId, scriptLoadedSuccessfully } = useGoogleOAuth();
@@ -38,6 +39,7 @@ function GoogleLoginInner() {
   const [buttonWidth, setButtonWidth] = useState<number | null>(null);
   const buttonContainerRef = useRef<HTMLDivElement>(null);
 
+  // מתאים את רוחב כפתור Google לרוחב המכולה בעת שינוי גודל.
   useEffect(() => {
     const container = buttonContainerRef.current;
     if (!container) return;
@@ -57,6 +59,7 @@ function GoogleLoginInner() {
     return () => observer.disconnect();
   }, []);
 
+  // שולח את אישור Google לשרת ומחבר את המשתמש לאחר אימות.
   const handleCredential = useCallback(async (credential?: string) => {
     setError("");
     setLoading(true);
@@ -93,6 +96,7 @@ function GoogleLoginInner() {
     }
   }, [login]);
 
+  // מאתחל את Google Identity Services, מאזין לאישור ומציג את הכפתור.
   useEffect(() => {
     if (!scriptLoadedSuccessfully || buttonWidth === null) return;
 
@@ -114,12 +118,14 @@ function GoogleLoginInner() {
       return;
     }
 
+    // מתרגם את אירוע אישור Google לקריאה למטפל ההתחברות.
     const handleGoogleCredential = (event: Event) => {
       const response = (event as CustomEvent<CredentialResponse>).detail;
       void handleCredential(response?.credential);
     };
     window.addEventListener(GOOGLE_CREDENTIAL_EVENT, handleGoogleCredential);
 
+    // מאתחל את ממשק Google פעם אחת עבור מזהה הלקוח הנוכחי.
     if (!initializedClientId) {
       googleIdentity.initialize({
         client_id: clientId,
@@ -132,6 +138,7 @@ function GoogleLoginInner() {
       window.__studioCrmGoogleClientId = clientId;
     }
 
+    // מצייר את הכפתור בתוך המכולה ומנקה משאבים בסיום האפקט.
     container.replaceChildren();
     googleIdentity.renderButton(container, {
       type: "standard",
@@ -170,6 +177,7 @@ function GoogleLoginInner() {
   );
 }
 
+// מציג את רכיב הכניסה באמצעות Google.
 export default function GoogleButton() {
   return <GoogleLoginInner />;
 }

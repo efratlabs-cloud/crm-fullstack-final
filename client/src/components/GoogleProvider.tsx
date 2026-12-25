@@ -2,6 +2,7 @@
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
+// עוטף את האפליקציה בספק OAuth ומעביר אליו את מזהה הלקוח.
 export default function GoogleProvider({
   children,
 }: {

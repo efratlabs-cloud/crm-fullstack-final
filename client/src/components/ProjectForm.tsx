@@ -23,6 +23,7 @@ interface ProjectFormProps {
   onCancel: () => void;
 }
 
+// טופס ליצירת פרויקט או לעריכת פרויקט קיים ושיוכו לליד.
 export default function ProjectForm({ initialData, onProjectSaved, onCancel }: ProjectFormProps) {
   const [name, setName] = useState(initialData?.name || '');
   const [description, setDescription] = useState(initialData?.description || '');
@@ -39,7 +40,9 @@ export default function ProjectForm({ initialData, onProjectSaved, onCancel }: P
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // טוען את הלידים הזמינים כדי לאפשר בחירת ליד לפרויקט.
   useEffect(() => {
+    // מביא את רשימת הלידים מהשרת באמצעות אסימון המשתמש.
     const fetchLeads = async () => {
       try {
         const token = localStorage.getItem('token');
@@ -55,8 +58,10 @@ export default function ProjectForm({ initialData, onProjectSaved, onCancel }: P
     fetchLeads();
   }, []);
 
+  // מאמת את השיוך ושולח יצירה או עדכון של הפרויקט לשרת.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // פרויקט חייב להיות משויך לליד לפני שמירת הטופס.
     if (!lead) {
       alert('חובה לבחור ליד משויך לפרויקט');
       return;
@@ -72,6 +77,7 @@ export default function ProjectForm({ initialData, onProjectSaved, onCancel }: P
       
       const method = initialData?._id ? 'PUT' : 'POST';
 
+      // שולח את שדות הטופס לנתיב המתאים ליצירה או לעריכה.
       const response = await fetch(url, {
         method,
         headers: {

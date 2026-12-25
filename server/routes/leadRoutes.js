@@ -14,18 +14,23 @@ const { protect } = require("../middlewares/authMiddleware");
 router.use(protect);
 
 // @route POST /api/leads
+// יוצר ליד חדש.
 router.post("/", createLead);
 
 // @route GET /api/leads
+// מציג את רשימת הלידים.
 router.get("/", getLeads);
 
 // @route GET /api/leads/:id
+// מציג ליד לפי מזהה.
 router.get("/:id", getLeadById);
 
 // @route PUT /api/leads/:id
+// מעדכן ליד קיים.
 router.put("/:id", updateLead);
 
 // @route DELETE /api/leads/:id
+// מוחק ליד לפי מזהה.
 router.delete("/:id", deleteLead);
 
 module.exports = router;

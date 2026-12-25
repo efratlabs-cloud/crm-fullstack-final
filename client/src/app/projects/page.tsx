@@ -12,6 +12,7 @@ interface Project {
   budget?: number;
 }
 
+// מנהל את רשימת הפרויקטים, הטופס ופעולות העריכה והמחיקה.
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,9 @@ export default function ProjectsPage() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
   // הגדרת הפונקציה והקריאה אליה מתוך ה-useEffect עצמו למניעת שגיאות סדר
+  // טוען את הפרויקטים בעת פתיחת העמוד ומטפל במצבי הצלחה ושגיאה.
   useEffect(() => {
+    // מביא את רשימת הפרויקטים מהשרת.
     const fetchProjects = async () => {
       try {
         const token = localStorage.getItem('token');
@@ -44,6 +47,7 @@ export default function ProjectsPage() {
     fetchProjects();
   }, []);
 
+  // מעדכן את הרשימה המקומית לאחר יצירה או עריכה מוצלחת.
   const handleProjectSaved = (savedProject: Project) => {
     if (editingProject) {
       setProjects(projects.map((p) => (p._id === savedProject._id ? savedProject : p)));
@@ -53,6 +57,7 @@ export default function ProjectsPage() {
     closeForm();
   };
 
+  // מבקש אישור, מוחק פרויקט מהשרת ומסיר אותו מהרשימה.
   const handleDeleteProject = async (id: string) => {
     if (!confirm('האם את בטוחה שברצונך למחוק פרויקט זה?')) return;
 
@@ -71,23 +76,28 @@ export default function ProjectsPage() {
     }
   };
 
+  // פותח טופס ריק ליצירת פרויקט.
   const openCreateForm = () => {
     setEditingProject(null);
     setShowForm(true);
   };
 
+  // פותח טופס עם פרטי הפרויקט שנבחר לעריכה.
   const openEditForm = (project: Project) => {
     setEditingProject(project);
     setShowForm(true);
   };
 
+  // סוגר את הטופס ומאפס את הפרויקט הנבחר לעריכה.
   const closeForm = () => {
     setShowForm(false);
     setEditingProject(null);
   };
 
+  // מציג מצב טעינה עד לקבלת רשימת הפרויקטים.
   if (loading) return <div className="p-8 text-center text-slate-600">טוען פרויקטים...</div>;
 
+  // מציג את רשימת הפרויקטים, פעולות ניהול וטופס לפי הצורך.
   return (
     <div className="py-6">
       <div className="flex justify-between items-center mb-8">
