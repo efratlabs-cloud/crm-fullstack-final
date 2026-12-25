@@ -21,6 +21,8 @@ export default function ProjectsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
   // הגדרת הפונקציה והקריאה אליה מתוך ה-useEffect עצמו למניעת שגיאות סדר
   // טוען את הפרויקטים בעת פתיחת העמוד ומטפל במצבי הצלחה ושגיאה.
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function ProjectsPage() {
     const fetchProjects = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/projects', {
+        const response = await fetch(`${API_URL}/api/projects`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -63,7 +65,7 @@ export default function ProjectsPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/projects/${id}`, {
+      const response = await fetch(`${API_URL}/api/projects/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
